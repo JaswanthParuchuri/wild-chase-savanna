@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {makeRound,respawn,stepRound,jumpPlayer,ability} from '../dist/chase-rules.js';
+const load=[{animal:'lion',role:'Predator',abilities:['pounce','tree']},{animal:'deer',role:'Prey',abilities:['wind','juke']}];
+const r=makeRound(load);respawn(r);const[h,p]=r.players;p.x=h.x;p.z=h.z-1;h.heading=0;stepRound(r,[],.016);assert.equal(r.catches,1,'contact catches without an attack or facing requirement');assert.equal(r.winner,0);assert.equal(p.fallen,true);assert.equal(r.ended,true);stepRound(r,[],.05);assert.equal(r.catches,1,'a single contact ends the round');
+const separated=makeRound(load);respawn(separated);stepRound(separated,[],.016);assert.equal(separated.ended,false);
+const airborne=makeRound(load);respawn(airborne);airborne.players[1].x=airborne.players[0].x;airborne.players[1].z=airborne.players[0].z;airborne.players[1].y=3;stepRound(airborne,[],.016);assert.equal(airborne.ended,false,'vertical separation prevents a false catch');
+const t=makeRound(load);respawn(t);for(let i=0;i<1801;i++)stepRound(t,[],.05);assert.equal(t.winner,1);assert.equal(t.time,0);
+const m=makeRound(load);respawn(m);m.players[1].x=-5;let old=m.players[0].z;for(let i=0;i<60;i++)stepRound(m,[{go:1,sprint:true}],1/60);assert.ok(m.players[0].z<old-5);assert.ok(m.players[0].energy<100);assert.ok(jumpPlayer(m.players[0]));assert.equal(jumpPlayer(m.players[0]),false);for(let i=0;i<120;i++)stepRound(m,[],1/60);assert.equal(m.players[0].y,0);assert.ok(m.players[0].grounded);
+const a=m.players[1];a.energy=10;assert.ok(ability(m,a,0));assert.equal(a.energy,55);assert.equal(ability(m,a,0),false);assert.equal(ability(m,m.players[0],1,[]),false);assert.equal(m.players[0].cd.tree,undefined);assert.ok(ability(m,m.players[0],1,[{x:m.players[0].x,z:m.players[0].z,r:.3}]));
+const c=makeRound(load);respawn(c);c.players[0].x=0;c.players[0].z=0;for(let i=0;i<60;i++)stepRound(c,[{go:1}],1/60,[{x:0,z:-1.5,r:1}]);assert.ok(Math.hypot(c.players[0].x,c.players[0].z+1.5)>=1.6-.001);
+console.log('PASS: immediate contact win, knockdown, no repeated catch, vertical separation, timeout, movement, jumps, abilities and trunk collision.');

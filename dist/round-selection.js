@@ -1,0 +1,3 @@
+import {ANIMALS} from './draft.js';
+import {MATCH_ROUNDS,roundLoadouts} from './match-score.js';
+export function chooseNextAnimal(chosen,number,index,animal){if(!Number.isInteger(number)||number<2||number>MATCH_ROUNDS||![0,1].includes(index))return false;const info=ANIMALS[animal],assigned=roundLoadouts(chosen,number)[index];if(!info?.available||info.role!==assigned.role)return false;const slot=number%2===1?index:1-index;const abilities=assigned.abilities.filter(id=>info.abilities.some(a=>a.id===id));for(const a of info.abilities)if(abilities.length<2&&!abilities.includes(a.id))abilities.push(a.id);chosen[slot]={animal,role:info.role,abilities:abilities.slice(0,2)};return true;}

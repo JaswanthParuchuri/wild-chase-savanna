@@ -1,0 +1,30 @@
+import * as T from './vendor/three-animals.module.js';
+import {createWoodlandTrees} from './forest-trees.js';
+// A deterministic, shared world: animal changes never rebuild or rescale the forest.
+export function createForest(scene,renderer){
+let seed=9321;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+const trailPoint=(i)=>{const a=rnd()*Math.PI*2,r=i%2?28+rnd()*9:12+rnd()*7;return{x:-24+Math.cos(a)*r,z:Math.sin(a)*r};};
+const world=new T.Group();scene.add(world);scene.background=new T.Color(0x9ba99a);scene.fog=new T.FogExp2(0x9ba99a,.018);
+const hemi=new T.HemisphereLight(0xd9e5d6,0x5b4930,2.1);scene.add(hemi);
+const sun=new T.DirectionalLight(0xffe5b5,3);sun.position.set(-7,11,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:35});sun.shadow.bias=-.0003;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);scene.add(sun.target);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+const fill=new T.DirectionalLight(0xb3d3cf,.65);fill.position.set(5,3,-5);scene.add(fill);
+function texture(size,paint){const c=document.createElement('canvas');c.width=c.height=size;paint(c.getContext('2d'),size);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
+const soil=texture(1024,(c,n)=>{c.fillStyle='#55523b';c.fillRect(0,0,n,n);for(let i=0;i<55000;i++){const x=rnd()*n,y=rnd()*n,r=.3+rnd()*3;c.fillStyle=['#6e6a4b','#454733','#7c7452','#394733','#8a7c59'][i%5];c.globalAlpha=.15+rnd()*.45;c.beginPath();c.ellipse(x,y,r,r*.55,rnd()*6,0,Math.PI*2);c.fill();}c.globalAlpha=1;});soil.wrapS=soil.wrapT=T.RepeatWrapping;soil.repeat.set(12,12);soil.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const ground=new T.Mesh(new T.CircleGeometry(90,96),new T.MeshStandardMaterial({map:soil,color:0xa7a78b,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(-24,-.025,0);ground.receiveShadow=true;world.add(ground);
+const woodland=createWoodlandTrees(world,renderer);const obj=new T.Object3D();
+const leafGeo=new T.ShapeGeometry(new T.Shape().moveTo(0,0).quadraticCurveTo(-.55,.45,0,1.6).quadraticCurveTo(.55,.45,0,0));
+const foliageMat=new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:.85});
+const wind={value:0};function windy(material,amount){material.onBeforeCompile=s=>{s.uniforms.forestTime=wind;s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(length(vViewPosition)<2.2) discard;');s.vertexShader='uniform float forestTime;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x += sin(forestTime*1.3 + instanceMatrix[3].x*.7 + instanceMatrix[3].z)*'+amount+'*position.y*position.y;');};}windy(foliageMat,'.09');
+// Dense instanced blades leave a quiet, readable animal-sized clearing.
+const grassGeo=new T.BufferGeometry();grassGeo.setAttribute('position',new T.Float32BufferAttribute([-.035,0,0,.035,0,0,.018,.34,.025,-.018,.34,.025,.055,.7,.06],3));grassGeo.setIndex([0,1,2,0,2,3,3,2,4]);grassGeo.computeVertexNormals();
+const grassMat=new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:1});windy(grassMat,'.12');
+const grassCount=matchMedia('(pointer:coarse)').matches?10000:28000;const grass=new T.InstancedMesh(grassGeo,grassMat,grassCount);for(let i=0;i<grassCount;i++){const a=rnd()*6.28,r=i%2?26+rnd()*9:12+rnd()*10;obj.position.set(-24+Math.cos(a)*r,-.015,Math.sin(a)*r);obj.rotation.set(0,rnd()*6.28,0);const s=.25+rnd()*.65;obj.scale.set(s,s*(.4+rnd()*.8),s);obj.updateMatrix();grass.setMatrixAt(i,obj.matrix);grass.setColorAt(i,new T.Color().setHSL(.18+rnd()*.09,.25+rnd()*.2,.13+rnd()*.12));}grass.receiveShadow=true;world.add(grass);
+// Broad leafy understory, using the same leaf geometry at a larger scale.
+const bushData=[];for(let i=0;i<70;i++){const {x,z}=trailPoint(i);for(let j=0;j<52;j++){const b=rnd()*6.28,q=rnd()*.8;obj.position.set(x+Math.sin(b)*q,.1+rnd()*.85,z+Math.cos(b)*q);obj.rotation.set(rnd()*1.4,rnd()*6.28,rnd()*2);obj.scale.setScalar(.24+rnd()*.3);obj.updateMatrix();bushData.push(obj.matrix.clone());}}
+const bushes=new T.InstancedMesh(leafGeo,foliageMat,bushData.length);bushData.forEach((m,i)=>{bushes.setMatrixAt(i,m);bushes.setColorAt(i,new T.Color().setHSL(.25,.3,.2+rnd()*.1));});bushes.castShadow=true;bushes.receiveShadow=true;world.add(bushes);
+const rockMat=new T.MeshStandardMaterial({color:0x787b67,roughness:1});const rockGeo=new T.DodecahedronGeometry(1,1);const rocks=new T.InstancedMesh(rockGeo,rockMat,32);for(let i=0;i<32;i++){const {x,z}=trailPoint(i);obj.position.set(x,.04,z);obj.rotation.set(rnd()*3,rnd()*3,rnd()*3);const s=.18+rnd()*.65;obj.scale.set(s,s*.55,s*.75);obj.updateMatrix();rocks.setMatrixAt(i,obj.matrix);rocks.setColorAt(i,new T.Color().setHSL(.15,.08,.25+rnd()*.2));}rocks.castShadow=true;rocks.receiveShadow=true;world.add(rocks);
+// A soft contact patch stays attached to the animal even when its fur uses a custom shader.
+const shadowTex=texture(128,(c,n)=>{const g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(12,20,8,.65)');g.addColorStop(.45,'rgba(12,20,8,.32)');g.addColorStop(1,'rgba(12,20,8,0)');c.fillStyle=g;c.fillRect(0,0,n,n);});
+const contact=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=.003;world.add(contact);
+return{trees:woodland.colliders,update(t,position,heading=0,lift=0){wind.value=t;woodland.update(t);if(position){contact.position.set(position.x,.003,position.z);contact.rotation.z=-heading;contact.material.opacity=1/(1+lift*1.8);sun.position.set(position.x-7,11,position.z+5);sun.target.position.set(position.x,0,position.z);}},fit(id,size){const dims={rabbit:[.6,.9],fox:[1,1.5],lion:[1.5,2.6],cheetah:[1.1,2.5],bear:[1.9,2.8],deer:[1.3,2.2],horse:[1.5,2.8]}[id];contact.scale.set(dims[0],dims[1],1);}};
+}

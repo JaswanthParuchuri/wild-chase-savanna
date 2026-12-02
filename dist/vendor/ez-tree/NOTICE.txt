@@ -1,0 +1,3 @@
+EZ Tree by Daniel Greenheck. https://github.com/dgreenheck/ez-tree
+MIT. Source imports adapted for native browser ES modules, JSON presets converted to JS exports. Bark001: ambientCG, CC0. Leaf textures: EZ Tree, MIT.
+Pinned commit: dcf309bd86bd521083d9c70f01f2de45fdc7c457

@@ -1,0 +1,7 @@
+Procedural Animals by Majid Manzarpour and contributors, MIT.
+Source: https://github.com/majidmanzarpour/threejs-procedural-animals
+Upstream commit: c95ae49346aa8e140a924376cec6cf0073d99512
+Local changes: bare Three.js imports rewritten to the vendored Three.js ES module.
+Animal geometry baked using the upstream build pipeline for this project.
+
+Animal viewer uses isolated Three.js 0.186.0 to match upstream shaders.

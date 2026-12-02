@@ -1,0 +1,7 @@
+export function touchMovement(held){return{go:(held.has('forward')?1:0)-(held.has('back')?.65:0),turn:(held.has('left')?1:0)-(held.has('right')?1:0),sprint:held.has('sprint')};}
+export function createTouchControls(root,onAction){const pointers=new Map();const controls=[...root.querySelectorAll('button')];const held=()=>new Set(pointers.values());
+ function paint(){const h=held();for(const b of controls)b.classList.toggle('held',h.has(b.dataset.move));}
+ for(const button of controls){button.addEventListener('pointerdown',e=>{e.preventDefault();if(button.disabled)return;button.setPointerCapture(e.pointerId);if(button.dataset.move){pointers.set(e.pointerId,button.dataset.move);paint();}else onAction(button.dataset.action);});
+ const release=e=>{pointers.delete(e.pointerId);paint();};for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,release);
+ button.addEventListener('contextmenu',e=>e.preventDefault());button.addEventListener('keydown',e=>{if(e.repeat||!['Enter',' '].includes(e.key))return;e.preventDefault();if(button.dataset.move){pointers.set('key-'+button.dataset.move,button.dataset.move);paint();}else onAction(button.dataset.action);});button.addEventListener('keyup',()=>{pointers.delete('key-'+button.dataset.move);paint();});}
+ function clear(){pointers.clear();paint();}addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});return{input:()=>touchMovement(held()),clear};}

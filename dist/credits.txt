@@ -1,0 +1,18 @@
+Wild Chase — prototype 03
+Rendering: Three.js r180, MIT. See vendor/THREE-LICENSE.txt.
+Scanned ground texture: Dry Ground 01 — Poly Haven, CC0. https://polyhaven.com/a/dry_ground_01
+Scanned rock texture: Rock Boulder Dry — Poly Haven, CC0. https://polyhaven.com/a/rock_boulder_dry
+Procedural world, animal geometry, bark/fur materials and animation created for this prototype.
+Start-lobby portraits: original concept art generated with OpenAI ImageGen. These static portraits do not represent the third-party animal models. Zee’s lion and WildPoly3D’s gazelle are not integrated into this start-screen delivery.
+
+Lobby 3D animals: majidmanzarpour/threejs-procedural-animals, MIT license.
+Pinned source c95ae49346aa8e140a924376cec6cf0073d99512. See vendor/procedural-animals/LICENSE and NOTICE.txt. Imports adapted to isolated Three.js r186 (MIT). Seven baked models generated from the source; tiger and gazelle absent.
+Lobby panorama: Xanderklinge by Andreas Mischok, Poly Haven, CC0.
+https://polyhaven.com/a/xanderklinge — tonemapped panorama resized to 2048x1024.
+Movement previews use the library's procedural animation system. Ability descriptions are proposed gameplay loadouts for the later playground.
+
+3D forest lobby: original procedural geometry and canvas textures for trees, leaves, grass, bushes, rocks and soil. No additional purchased assets. Replaces the panorama in the active preview.
+
+Forest trees: EZ Tree v1.1.0 by Daniel Greenheck, MIT. Source commit dcf309bd86bd521083d9c70f01f2de45fdc7c457. See vendor/ez-tree/LICENSE and NOTICE.txt. Ash, oak and aspen leaf textures: EZ Tree, MIT. Bark001 color/normal/roughness textures: ambientCG, CC0. See assets/ez-tree/LICENSE.md. Native ESM imports and JSON preset modules adapted locally.
+
+Online multiplayer: PeerJS 1.5.5 (MIT), bundled locally. See vendor/peerjs/LICENSE. PeerJS Cloud supplies connection signaling; gameplay uses WebRTC data connections.

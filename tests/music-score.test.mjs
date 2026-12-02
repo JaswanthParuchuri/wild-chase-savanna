@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import {musicStep,frequency,audioPreferences} from '../dist/music-score.js';
+assert.deepEqual(audioPreferences(null),{muted:false,volume:.3});assert.deepEqual(audioPreferences('{bad'),{muted:false,volume:.3});assert.deepEqual(audioPreferences('{"muted":true,"volume":5}'),{muted:true,volume:1});assert.equal(audioPreferences('{"volume":-2}').volume,0);assert.equal(audioPreferences('{"volume":"loud"}').volume,.3);assert.equal(frequency(69),440);
+let quiet=0,fast=0,drums=0,birds=0;
+for(let i=0;i<128;i++){const a=musicStep('lobby',i),b=musicStep('chase',i);assert.ok(b.seconds<a.seconds);quiet+=a.notes.length;fast+=b.notes.length;birds+=Number(a.bird);for(const n of [...a.notes,...b.notes]){assert.ok(Number.isFinite(frequency(n.midi)));assert.ok(n.attack>0&&n.length>n.attack);assert.ok(n.level>0&&n.level<.3);}drums+=b.notes.filter(n=>n.type==='drum').length;assert.equal(a.notes.some(n=>n.type==='drum'),false);}
+assert.ok(fast>quiet);assert.ok(drums>0&&birds>0);assert.deepEqual(musicStep('silent',5).notes,[]);assert.deepEqual(musicStep('chase',0),musicStep('chase',128));console.log('PASS: original looping score, faster chase rhythm/percussion, lobby bird calls, bounded envelopes, silent mode and safe saved volume/mute preferences.');

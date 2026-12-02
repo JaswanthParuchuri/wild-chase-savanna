@@ -1,0 +1,4 @@
+import {ANIMALS} from './draft.js';
+export function assignedLoadouts(predatorFirst){const ids=predatorFirst?['lion','deer']:['deer','lion'];return ids.map(animal=>({animal,role:ANIMALS[animal].role,abilities:ANIMALS[animal].abilities.slice(0,2).map(a=>a.id)}));}
+export function randomLoadouts(){return assignedLoadouts((crypto.getRandomValues(new Uint8Array(1))[0]&1)===0);}
+export function chooseAssignedAnimal(chosen,index,animal){if(![0,1].includes(index)||!ANIMALS[animal]?.available||ANIMALS[animal].role!==chosen[index]?.role)return false;const info=ANIMALS[animal],abilities=chosen[index].abilities.filter(id=>info.abilities.some(a=>a.id===id));for(const a of info.abilities)if(abilities.length<2&&!abilities.includes(a.id))abilities.push(a.id);chosen[index]={animal,role:info.role,abilities:abilities.slice(0,2)};return true;}
